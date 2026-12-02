@@ -1,7 +1,7 @@
 From 9b469162f3a711373b5905bb429faff118fc4e56 Mon Sep 17 00:00:00 2001
 From: Yann Sionneau <yann.sionneau@vates.tech>
 Date: Thu, 12 Nov 2026 16:08:37 +0100
-Subject: [PATCH 3/3] Add xarray kcompat layer
+Subject: [PATCH 3/4] Add xarray kcompat layer
 
 ---
  gim/gim_shim/Kbuild           |    1 +

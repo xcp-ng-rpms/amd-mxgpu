@@ -1,7 +1,7 @@
 From 7b64826bb071eee30b7ee1c611cb00355dca14a2 Mon Sep 17 00:00:00 2001
 From: Yann Sionneau <yann.sionneau@vates.tech>
 Date: Tue, 29 Sep 2026 15:32:58 +0200
-Subject: [PATCH 2/3] Dont report Xen dom0 as a guest, it's the host
+Subject: [PATCH 2/4] Dont report Xen dom0 as a guest, it's the host
 
 This makes the driver probe correctly and create the VF
 which can then be passed-through to a guest
