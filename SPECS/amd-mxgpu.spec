@@ -27,6 +27,9 @@ BuildRequires: gcc
 BuildRequires: kernel-xcpng-devel
 BuildRequires: autoconf
 BuildRequires: automake
+# pahole is needed to generate BTF info for the modules
+# (the 6.12 kernel is built with CONFIG_DEBUG_INFO_BTF=y)
+BuildRequires: dwarves
 Provides: vendor-driver
 Requires: kernel-uname-r = %{kernel_version}
 Requires(post): /usr/sbin/depmod
@@ -75,7 +78,8 @@ find . -name "*.ko" -exec mv '{}' %{buildroot}/lib/modules/%{kernel_version}/%{m
   drop 4.19-specific patches (compile fixes, xarray kcompat,
   ACPI backport), keep the dom0 detection patch, only enable
   live migration when the kernel exports the vfio symbols,
-  use system gcc instead of devtoolset-11
+  use system gcc instead of devtoolset-11, require dwarves
+  (pahole) to generate the modules' BTF info
 * Thu Nov 26 2026 Yann Sionneau <yann.sionneau@vates.tech> - 9.4.0.K.1
 - Update to new 9.4.0.K AMD release
 * Wed Nov 04 2026 Yann Sionneau <yann.sionneau@vates.tech> - 9.3.0.K.1
