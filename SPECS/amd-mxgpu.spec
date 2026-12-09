@@ -20,13 +20,11 @@ Release: .1
 License: MIT
 Source0: MxGPU-Virtualization-9.4.0.K.tar.gz
 
-Patch0: 0001-Make-it-compile-on-4.19-kernel.patch
-Patch1: 0002-Dont-report-Xen-dom0-as-a-guest-it-s-the-host.patch
-Patch2: 0003-Add-xarray-kcompat-layer.patch
-Patch3: 0004-backport-newer-ACPI-structures-to-4.19-kernel.patch
+Patch0: 0001-Dont-report-Xen-dom0-as-a-guest-it-s-the-host.patch
+Patch1: 0002-Only-enable-live-migration-when-vfio-symbols-are-exported.patch
 
-BuildRequires: devtoolset-11-gcc
-BuildRequires: kernel-devel
+BuildRequires: gcc
+BuildRequires: kernel-xcpng-devel
 BuildRequires: autoconf
 BuildRequires: automake
 Provides: vendor-driver
@@ -42,7 +40,6 @@ version %{kernel_version}.
 %autosetup -p1 -n MxGPU-Virtualization-9.4.0.K
 
 %build
-source /opt/rh/devtoolset-11/enable
 export EXTRA_CFLAGS='-DVERSION=\"%version\"'
 export KSRC=/lib/modules/%{kernel_version}/build
 export KVERSION=%{kernel_version}
@@ -73,7 +70,13 @@ find . -name "*.ko" -exec mv '{}' %{buildroot}/lib/modules/%{kernel_version}/%{m
 /lib/modules/%{kernel_version}/*/*.ko
 
 %changelog
-* Thu Nov 26 2026 Yann Sionneau <yann.sionneua@vates.tech> - 9.4.0.K.1
+* Wed Dec 09 2026 Yann Sionneau <yann.sionneau@vates.tech> - 9.4.0.K.1
+- Adapt packaging to XCP-ng 9.0 (kernel-xcpng 6.12):
+  drop 4.19-specific patches (compile fixes, xarray kcompat,
+  ACPI backport), keep the dom0 detection patch, only enable
+  live migration when the kernel exports the vfio symbols,
+  use system gcc instead of devtoolset-11
+* Thu Nov 26 2026 Yann Sionneau <yann.sionneau@vates.tech> - 9.4.0.K.1
 - Update to new 9.4.0.K AMD release
-* Thu Nov 04 2026 Yann Sionneau <yann.sionneau@vates.tech> - 9.3.0.K.1
+* Wed Nov 04 2026 Yann Sionneau <yann.sionneau@vates.tech> - 9.3.0.K.1
 - First import of AMD MxGPU release 9.3.0.K

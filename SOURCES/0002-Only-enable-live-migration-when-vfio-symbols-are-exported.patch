@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Yann Sionneau <yann.sionneau@vates.tech>
+Date: Wed, 09 Dec 2026 12:10:00 +0100
+Subject: [PATCH] Only enable live migration when vfio symbols are exported
+
+The configure probe for SUPPORT_LIVE_MIGRATION only checks that the
+vfio_pci_core headers exist, which they do on any recent kernel even
+when the kernel is built with CONFIG_VFIO=n. The XCP-ng 9.0 kernel
+(kernel-xcpng 6.12) has no VFIO support, so the probe succeeds but
+modpost then fails on the unexported vfio_pci_core_* and
+vfio_iommufd_physical_* symbols.
+
+Use AC_KERNEL_TRY_COMPILE_SYMBOL, which also checks that the symbols
+are exported by the kernel we build against, like the other feature
+probes in this tree do. dom0 does not need the amd-vfio-pci module
+anyway: XCP-ng assigns the VFs to Xen guests, not to Linux VFIO.
+
+Signed-off-by: Yann Sionneau <yann.sionneau@vates.tech>
+---
+ gim/dkms/m4/live_migration.m4 | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/gim/dkms/m4/live_migration.m4 b/gim/dkms/m4/live_migration.m4
+--- a/gim/dkms/m4/live_migration.m4
++++ b/gim/dkms/m4/live_migration.m4
+@@ -8,7 +8,7 @@
+ dnl #
+ AC_DEFUN([AC_SUPPORT_LIVE_MIGRATION], [
+         AC_KERNEL_DO_BACKGROUND([
+-                AC_KERNEL_TRY_COMPILE([
++                AC_KERNEL_TRY_COMPILE_SYMBOL([
+                         #include <linux/vfio.h>
+                         #include <linux/vfio_pci_core.h>
+                         #include <linux/iommu.h>
+@@ -32,7 +32,7 @@
+                         vfio_mig_get_next_state(NULL, VFIO_DEVICE_STATE_STOP, new_state, NULL);
+                         new_state = mig_ops.migration_get_state(NULL,NULL);
+                         mig_ops.migration_get_data_size(NULL, NULL);
+-                ], [
++                ], [vfio_iommufd_physical_bind vfio_iommufd_physical_unbind vfio_iommufd_physical_attach_ioas vfio_iommufd_physical_detach_ioas vfio_pci_core_init_dev vfio_pci_core_release_dev vfio_mig_get_next_state], [drivers/vfio/pci/vfio_pci_core.c drivers/vfio/vfio_main.c drivers/vfio/iommufd.c], [
+                         AC_DEFINE(SUPPORT_LIVE_MIGRATION, 1,
+                                 [live migration feature is available])
+                 ])
+--
+2.53.0
